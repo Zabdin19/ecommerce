@@ -8,7 +8,7 @@ from frappe.utils import flt, fmt_money
 
 # Selling price list used for storefront prices. Falls back to the first enabled
 # selling price list if this one does not exist on the site.
-DEFAULT_PRICE_LIST = "Standard Selling"
+DEFAULT_PRICE_LIST = "Retail"
 
 
 def price_list():
@@ -24,6 +24,23 @@ def currency():
 def money(value):
 	"""Format a number as the storefront currency string, e.g. ``Rs 1,249.00``."""
 	return fmt_money(flt(value), currency=currency())
+
+
+def can_see_prices():
+	"""Prices are for logged-in customers only. Checked once per request."""
+	if "ecommerce_can_see_prices" not in frappe.local.flags:
+		from ecommerce.api.auth import get_current_customer_session
+
+		frappe.local.flags.ecommerce_can_see_prices = bool(get_current_customer_session())
+	return frappe.local.flags.ecommerce_can_see_prices
+
+
+def price_fields(rate):
+	"""Price values for a product payload. A guest gets no price, only whether it can be ordered."""
+	can_order = flt(rate) > 0
+	if can_see_prices():
+		return {"price": money(rate), "price_value": rate, "price_hidden": False, "can_order": can_order}
+	return {"price": None, "price_value": None, "price_hidden": True, "can_order": can_order}
 
 
 def get_price(item_code):

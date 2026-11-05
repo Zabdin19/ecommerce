@@ -10,6 +10,7 @@ Supports ?q= (search), ?item_group= (category), ?brand=, ?sort=, ?page=.
 import frappe
 
 from ecommerce.api import products
+from ecommerce.api.common import can_see_prices
 from ecommerce.api.common import currency
 from ecommerce.website_context import get_chrome
 
@@ -28,6 +29,12 @@ def get_context(context):
 	# price_max down to the query when it's actually below the slider's cap.
 	price_max_raw = frappe.utils.flt(fd.get("price_max")) or None
 	price_max = price_max_raw if price_max_raw and price_max_raw < products.PRICE_FILTER_CAP else None
+
+	# Guests cannot filter or sort by price: the results would reveal prices.
+	show_prices = can_see_prices()
+	if not show_prices:
+		price_max = None
+		sort = None if sort in ("price_asc", "price_desc") else sort
 
 	rows, total = products.list_products(
 		q=q, item_group=item_group, brand=brand, sort=sort, page=page, price_max=price_max
@@ -58,6 +65,8 @@ def get_context(context):
 		("name_asc", "A - Z Order"),
 		("name_desc", "Z - A Order"),
 	]
+	if not show_prices:
+		sort_options = [option for option in sort_options if not option[0].startswith("price_")]
 	sort_label = dict(sort_options).get(sort, "Sort")
 
 	context.chrome = get_chrome()
@@ -75,6 +84,7 @@ def get_context(context):
 	context.page_pages = products.page_numbers(total, page)
 	context.active_group = item_group
 	context.active_brand = brand or ""
+	context.show_prices = show_prices
 	context.price_max_cap = products.PRICE_FILTER_CAP
 	context.price_max_cap_label = f"{products.PRICE_FILTER_CAP:,}"
 	context.price_max_value = price_max or products.PRICE_FILTER_CAP

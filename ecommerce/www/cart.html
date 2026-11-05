@@ -12,7 +12,7 @@
 		<nav class="fe-crumbs"><a href="/">Home</a><span class="fe-crumbs__sep">›</span><span class="fe-crumbs__cur">Shopping Cart</span></nav>
 
 		<div class="fe-cart__layout">
-			<section class="fe-cart__main" data-shipping="{{ shipping_value }}" data-currency="{{ currency_symbol }}">
+			<section class="fe-cart__main"{% if price_hidden %} data-prices-hidden{% else %} data-shipping="{{ shipping_value }}" data-currency="{{ currency_symbol }}"{% endif %}>
 				<div class="fe-cart__head">
 					<h2>Your Cart (<span class="fe-cart__count">{{ item_count }} items</span>)</h2>
 					<button class="fe-cart__clear">
@@ -26,22 +26,22 @@
 						<span>Product Detail</span><span>Unit Price</span><span>Quantity</span><span>Total</span><span></span>
 					</div>
 					{% for it in cart_items %}
-					<div class="fe-cart__row" data-unit="{{ it.unit_value }}" data-item="{{ it.sku }}">
+					<div class="fe-cart__row" data-unit="{{ it.unit_value or 0 }}" data-item="{{ it.sku }}">
 						<div class="fe-cart__product">
-							<div class="fe-cart__thumb"{% if it.image %} style="background-image:url('{{ it.image }}');background-size:cover;background-position:center"{% endif %}></div>
+							<div class="fe-cart__thumb"{% if it.image %} style="background-image:url('{{ it.image }}')"{% endif %}></div>
 							<div>
 								<strong>{{ it.name }}</strong>
 								<span>SKU: {{ it.sku }}</span>
 								{% if it.variant %}<span>Variant: {{ it.variant }}</span>{% endif %}
 							</div>
 						</div>
-						<span class="fe-cart__unit">{{ it.unit }}</span>
+						<span class="fe-cart__unit">{% if price_hidden %}<a class="fe-loginprice" href="/sign-in?redirect=/cart">Login to see price</a>{% else %}{{ it.unit }}{% endif %}</span>
 						<div class="fe-stepper" data-stepper>
 							<button type="button" data-step="-1" aria-label="Decrease">−</button>
 							<input type="text" value="{{ it.qty }}" inputmode="numeric" aria-label="Quantity">
 							<button type="button" data-step="1" aria-label="Increase">+</button>
 						</div>
-						<span class="fe-cart__total">{{ it.total }}</span>
+						<span class="fe-cart__total">{% if not price_hidden %}{{ it.total }}{% endif %}</span>
 						<button class="fe-cart__remove" data-item="{{ it.sku }}" aria-label="Remove item">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
 						</button>
@@ -63,9 +63,13 @@
 			<aside class="fe-cart__side">
 				<div class="fe-summary">
 					<h3>Order Summary</h3>
+					{% if price_hidden %}
+					<p><a class="fe-loginprice" href="/sign-in?redirect=/cart">Login to see price</a></p>
+					{% else %}
 					<div class="fe-summary__row"><span>Subtotal</span><span class="fe-cart__subtotal">{{ summary.subtotal }}</span></div>
 					<div class="fe-summary__row"><span>Shipping</span><span>{{ summary.shipping }}</span></div>
 					<div class="fe-summary__total"><div><strong>Total</strong><small>Net Payable Amount</small></div><span class="fe-cart__grandtotal">{{ summary.total }}</span></div>
+					{% endif %}
 
 					<a href="{% if chrome.logged_in %}/checkout{% else %}/sign-in?redirect=/checkout{% endif %}" class="fe-btn fe-btn--gold fe-btn--block fe-summary__checkout">
 						Proceed to Checkout
@@ -95,6 +99,7 @@
 (function () {
 	var main = document.querySelector(".fe-cart__main");
 	if (!main) return;
+	var pricesHidden = main.hasAttribute("data-prices-hidden");
 	var shipping = parseFloat(main.getAttribute("data-shipping")) || 0;
 	var currencySymbol = main.getAttribute("data-currency") || "";
 
@@ -112,10 +117,12 @@
 			subtotal += line;
 			count += qty;
 			var cell = row.querySelector(".fe-cart__total");
-			if (cell) cell.textContent = fmt(line);
+			if (cell && !pricesHidden) cell.textContent = fmt(line);
 		});
-		setText(".fe-cart__subtotal", fmt(subtotal));
-		setText(".fe-cart__grandtotal", fmt(subtotal + shipping));
+		if (!pricesHidden) {
+			setText(".fe-cart__subtotal", fmt(subtotal));
+			setText(".fe-cart__grandtotal", fmt(subtotal + shipping));
+		}
 		setText(".fe-cart__count", count + (count === 1 ? " item" : " items"));
 	}
 

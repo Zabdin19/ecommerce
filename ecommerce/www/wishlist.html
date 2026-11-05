@@ -20,7 +20,7 @@
 			<div class="fe-products">
 				{% for p in items %}
 				<article class="fe-product" data-wish-card="{{ p.sku }}">
-					<a href="/product?item={{ p.sku }}" class="fe-product__media" aria-label="{{ p.name }}"{% if p.image %} style="background-image:url('{{ p.image }}');background-size:cover;background-position:center"{% endif %}>
+					<a href="/product?item={{ p.sku }}" class="fe-product__media" aria-label="{{ p.name }}"{% if p.image %} style="background-image:url('{{ p.image }}')"{% endif %}>
 						{% if not p.in_stock %}<span class="fe-tag">Out of Stock</span>{% else %}<span class="fe-tag fe-tag--green">In Stock</span>{% endif %}
 						<button type="button" class="fe-wishx" data-wish-remove data-item="{{ p.sku }}" aria-label="Remove from wishlist" title="Remove from wishlist">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>

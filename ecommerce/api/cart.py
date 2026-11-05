@@ -272,7 +272,16 @@ def _serialize_guest(cart):
 			subtotal += amount
 			count += cint(row.qty)
 			items.append(_item_row(row.item_code, row.item_name, row.qty, row.rate, amount))
-	return _finalize(items, subtotal, count, None)
+	return _hide_prices(_finalize(items, subtotal, count, None))
+
+
+def _hide_prices(data):
+	"""A guest cart keeps its products and quantities, but sends no money values to the browser."""
+	for row in data["items"]:
+		row.update(unit_value=None, unit=None, total=None)
+	data.update(shipping_value=None, price_hidden=True)
+	data["summary"] = dict.fromkeys(data["summary"])
+	return data
 
 
 def _guest_add(item_code, qty):

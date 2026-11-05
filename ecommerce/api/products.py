@@ -13,7 +13,7 @@ import urllib.parse
 import frappe
 from frappe.utils import cint
 
-from ecommerce.api.common import get_price, get_stock, money, price_list
+from ecommerce.api.common import can_see_prices, get_price, get_stock, price_fields, price_list
 
 PAGE_SIZE = 12
 
@@ -44,8 +44,7 @@ def _card(it):
 		"sku": it.name,
 		"name": it.item_name or it.name,
 		"rating": None,
-		"price": money(price),
-		"price_value": price,
+		**price_fields(price),
 		"badge": _badge(stock),
 		"image": it.image,
 	}
@@ -164,8 +163,7 @@ def get_best_sellers(limit=4):
 			"brand": (it.brand or it.item_group or "").upper(),
 			"name": it.item_name or it.name,
 			"sku": it.name,
-			"price": money(price),
-			"price_value": price,
+			**price_fields(price),
 			"badge": "In Stock" if stock > 0 else "",
 			"image": it.image,
 		})
@@ -179,7 +177,9 @@ def get_product_detail(item_code):
 	it = frappe.get_doc("Item", item_code)
 	stock = get_stock(item_code)
 	img = it.image
-	gallery = [img, img, img, img] if img else [None, None, None, None]
+	gallery_rows = sorted(it.get("custom_product_images") or [], key=lambda r: (cint(r.list_index), r.idx))
+	gallery = list(dict.fromkeys(url for url in [img, *(r.image for r in gallery_rows)] if url))
+	gallery = gallery or [None, None, None, None]
 
 	specs = [
 		{"label": "Item Code", "value": it.item_code},
@@ -204,8 +204,7 @@ def get_product_detail(item_code):
 			"name": r.item_name or r.name,
 			"subtitle": "SKU: " + r.name,
 			"sku": r.name,
-			"price": money(r_price),
-			"price_value": r_price,
+			**price_fields(r_price),
 			"badge": "",
 			"image": r.image,
 		})
@@ -218,16 +217,14 @@ def get_product_detail(item_code):
 		"name": it.item_name or it.name,
 		"rating": None,
 		"review_count": 0,
-		"price": money(get_price(item_code)),
-		"price_value": get_price(item_code),
+		**price_fields(get_price(item_code)),
 		"old_price": None,
 		"save_label": None,
-		"price_note": "Price from the active storefront price list; shipping is shown at checkout.",
+		"price_note": "Price from the active storefront price list; shipping is shown at checkout." if can_see_prices() else None,
 		"gallery": gallery,
 		"description_title": it.item_name or it.name,
 		"description_html": it.description or "",
 		"description_points": [],
-		"description_image": img,
 	}
 
 	breadcrumbs = [

@@ -21,6 +21,7 @@ def get_context(context):
 	context.item_count = data["item_count"]
 	context.shipping_value = data["shipping_value"]
 	context.summary = data["summary"]
+	context.price_hidden = data.get("price_hidden")
 	context.current_year = frappe.utils.now_datetime().year
 	context.no_cache = 1
 	context.title = f"Shopping Cart | {context.chrome.brand}"

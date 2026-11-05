@@ -8,8 +8,12 @@
  "engine": "InnoDB",
  "field_order": [
   "title",
+  "company",
+  "erp_id",
   "column_break_pteg",
-  "image"
+  "image",
+  "web_ranking",
+  "app_ranking"
  ],
  "fields": [
   {
@@ -22,6 +26,20 @@
    "reqd": 1
   },
   {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1
+  },
+  {
+   "fieldname": "erp_id",
+   "fieldtype": "Data",
+   "label": "ERP ID"
+  },
+  {
    "fieldname": "column_break_pteg",
    "fieldtype": "Column Break"
   },
@@ -29,13 +47,23 @@
    "fieldname": "image",
    "fieldtype": "Attach Image",
    "label": "Image"
+  },
+  {
+   "fieldname": "web_ranking",
+   "fieldtype": "Data",
+   "label": "Web Ranking"
+  },
+  {
+   "fieldname": "app_ranking",
+   "fieldtype": "Data",
+   "label": "App Ranking"
   }
  ],
  "grid_page_length": 50,
  "image_field": "image",
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-06-10 05:39:03.754850",
+ "modified": "2026-10-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Ecommerce",
  "name": "Product Subcategory",

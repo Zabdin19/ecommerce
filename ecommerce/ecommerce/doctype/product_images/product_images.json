@@ -6,17 +6,23 @@
  "editable_grid": 1,
  "engine": "InnoDB",
  "field_order": [
-  "image_index",
+  "list_index",
+  "column_break_ztje",
   "image"
  ],
  "fields": [
   {
    "columns": 2,
-   "fieldname": "image_index",
+   "fieldname": "list_index",
    "fieldtype": "Int",
    "in_list_view": 1,
    "label": "Index",
+   "non_negative": 1,
    "reqd": 1
+  },
+  {
+   "fieldname": "column_break_ztje",
+   "fieldtype": "Column Break"
   },
   {
    "fieldname": "image",
@@ -30,7 +36,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-06-23 05:03:28.779610",
+ "modified": "2026-10-30 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Ecommerce",
  "name": "Product Images",

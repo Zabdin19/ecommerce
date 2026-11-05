@@ -154,9 +154,9 @@ def get_context(context):
 
 
 def _default_best_sellers():
-	from ecommerce.api.common import money
+	from ecommerce.api.common import price_fields
 
-	return [dict(item, price=money(item["price_value"])) for item in DEFAULT_BEST_SELLERS]
+	return [dict(item, **price_fields(item["price_value"])) for item in DEFAULT_BEST_SELLERS]
 
 
 def _rows_or_default(rows, default, fields):
@@ -189,7 +189,7 @@ def _featured_products(rows):
 	"""Serialize admin-picked featured Items (Link rows) for the product grid."""
 	if not rows:
 		return None
-	from ecommerce.api.common import get_price, money
+	from ecommerce.api.common import get_price, price_fields
 
 	out = []
 	for r in rows:
@@ -202,8 +202,7 @@ def _featured_products(rows):
 			"brand": it.get("brand") or "",
 			"name": it.get("item_name") or code,
 			"sku": code,
-			"price": money(price),
-			"price_value": price,
+			**price_fields(price),
 			"image": it.get("image"),
 			"badge": (r.get("badge") or "").strip(),
 		})
