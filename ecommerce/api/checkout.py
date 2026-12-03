@@ -20,7 +20,10 @@ PAYMENT_METHODS = [
 
 def get_checkout_context():
 	cart = get_cart_data()
-	summary_items = [{"name": i["name"], "qty": i["qty"], "price": i["total"]} for i in cart["items"]]
+	summary_items = [
+		{"name": i["name"], "qty": i["qty"], "price": i["total"], "image": i.get("image")}
+		for i in cart["items"]
+	]
 	shipping_methods = [dict(m, price="To confirm") for m in SHIPPING_METHODS]
 	return {
 		"summary_items": summary_items,

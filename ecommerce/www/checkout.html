@@ -23,10 +23,15 @@
 						<label class="fe-field fe-field--full"><span>Company Name (optional)</span><input type="text" name="company" placeholder="e.g. ABC Traders"></label>
 						<label class="fe-field fe-field--full"><span>Full Name</span><input type="text" name="full_name" placeholder="John Doe"></label>
 						<label class="fe-field fe-field--full"><span>Street Address</span><input type="text" name="street" placeholder="House 12, Street 5, Block A"></label>
-						<label class="fe-field"><span>City</span><input type="text" name="city" placeholder="Lahore"></label>
-						<label class="fe-field"><span>Province</span><input type="text" name="state" placeholder="Punjab"></label>
+						<label class="fe-field"><span>Country</span>
+							<select name="country">
+								<option value="">Select country</option>
+								{% for c in countries %}<option value="{{ c }}"{% if c == default_country %} selected{% endif %}>{{ c }}</option>{% endfor %}
+							</select>
+						</label>
+						<label class="fe-field"><span>Province / State</span><input type="text" name="state" list="fe-state-list" placeholder="Start typing…" autocomplete="off"><datalist id="fe-state-list"></datalist></label>
+						<label class="fe-field"><span>City</span><input type="text" name="city" list="fe-city-list" placeholder="Start typing…" autocomplete="off"><datalist id="fe-city-list"></datalist></label>
 						<label class="fe-field"><span>Postal Code</span><input type="text" name="zip" placeholder="54000"></label>
-						<label class="fe-field"><span>Country</span><input type="text" name="country" placeholder="Country"></label>
 						<label class="fe-field fe-field--full"><span>Phone Number</span><input type="text" name="phone" placeholder="+92 300 1234567"></label>
 					</div>
 				</section>
@@ -65,7 +70,7 @@
 					<div class="fe-summary__items">
 						{% for it in summary_items %}
 						<div class="fe-summary__item">
-							<div class="fe-summary__thumb"></div>
+							<div class="fe-summary__thumb"{% if it.image %} style="background-image:url('{{ it.image }}')"{% endif %}></div>
 							<div class="fe-summary__itemmeta"><strong>{{ it.name }}</strong><small>Qty: {{ it.qty }}</small></div>
 							<span class="fe-summary__itemprice">{{ it.price }}</span>
 						</div>
@@ -89,6 +94,65 @@
 
 {% block script %}{{ super() }}
 <script>
+// Worldwide province/city suggestions for the selected country (countriesnow.space, free + CORS).
+// Fields stay free text, so checkout still works if the lookup fails or a place is missing.
+(function () {
+	var API = "https://countriesnow.space/api/v0.1/countries/";
+	var country = document.querySelector('select[name="country"]');
+	var state = document.querySelector('input[name="state"]');
+	var city = document.querySelector('input[name="city"]');
+	var stateList = document.getElementById("fe-state-list");
+	var cityList = document.getElementById("fe-city-list");
+	if (!country || !state || !city) return;
+	var cache = {};
+
+	function get(path) {
+		if (!cache[path]) {
+			cache[path] = fetch(API + path).then(function (r) { return r.json(); })
+				.then(function (j) { return j && !j.error ? j.data : null; })
+				.catch(function () { delete cache[path]; return null; });
+		}
+		return cache[path];
+	}
+	function fill(list, names) {
+		list.innerHTML = "";
+		var seen = {};
+		(names || []).forEach(function (n) {
+			if (!n || seen[n]) return;
+			seen[n] = 1;
+			var o = document.createElement("option");
+			o.value = n;
+			list.appendChild(o);
+		});
+	}
+	function q(obj) {
+		return Object.keys(obj).map(function (k) { return k + "=" + encodeURIComponent(obj[k]); }).join("&");
+	}
+	function loadCountry() {
+		var c = country.value;
+		fill(stateList, []); fill(cityList, []);
+		if (!c) return;
+		get("states/q?" + q({ country: c })).then(function (d) {
+			if (country.value === c) fill(stateList, d && d.states ? d.states.map(function (s) { return s.name; }) : []);
+		});
+		get("cities/q?" + q({ country: c })).then(function (d) {
+			if (country.value === c && !state.value) fill(cityList, d);
+		});
+	}
+	function loadStateCities() {
+		var c = country.value, s = state.value.trim();
+		if (!c) return;
+		if (!s) { get("cities/q?" + q({ country: c })).then(function (d) { if (country.value === c) fill(cityList, d); }); return; }
+		get("state/cities/q?" + q({ country: c, state: s })).then(function (d) {
+			if (country.value === c && state.value.trim() === s && d && d.length) fill(cityList, d);
+		});
+	}
+
+	country.addEventListener("change", function () { state.value = ""; city.value = ""; loadCountry(); });
+	state.addEventListener("change", loadStateCities);
+	loadCountry();
+})();
+
 (function () {
 	var btn = document.getElementById("fe-place-order");
 	if (!btn) return;

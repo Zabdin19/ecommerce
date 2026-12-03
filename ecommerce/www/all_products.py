@@ -27,8 +27,9 @@ def get_context(context):
 
 	# The price slider's rightmost position means "no cap" — only pass a
 	# price_max down to the query when it's actually below the slider's cap.
-	price_max_raw = frappe.utils.flt(fd.get("price_max")) or None
-	price_max = price_max_raw if price_max_raw and price_max_raw < products.PRICE_FILTER_CAP else None
+	price_min_bound, price_cap = products.price_filter_bounds()
+	price_max_raw = frappe.utils.flt(fd.get("price_max")) if fd.get("price_max") not in (None, "") else None
+	price_max = price_max_raw if price_max_raw is not None and price_max_raw < price_cap else None
 
 	# Guests cannot filter or sort by price: the results would reveal prices.
 	show_prices = can_see_prices()
@@ -85,9 +86,10 @@ def get_context(context):
 	context.active_group = item_group
 	context.active_brand = brand or ""
 	context.show_prices = show_prices
-	context.price_max_cap = products.PRICE_FILTER_CAP
-	context.price_max_cap_label = f"{products.PRICE_FILTER_CAP:,}"
-	context.price_max_value = price_max or products.PRICE_FILTER_CAP
+	context.price_min_bound = price_min_bound
+	context.price_max_cap = price_cap
+	context.price_max_cap_label = f"{price_cap:,}"
+	context.price_max_value = price_cap if price_max is None else max(price_min_bound, int(price_max))
 	context.sort = sort
 	context.sort_options = sort_options
 	context.sort_label = sort_label

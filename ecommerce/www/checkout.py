@@ -26,6 +26,9 @@ def get_context(context):
 	context.payment_methods = data["payment_methods"]
 	context.summary_items = data["summary_items"]
 	context.summary = data["summary"]
+	# Address.country is a Link to Country, so offer exactly those names.
+	context.countries = frappe.get_all("Country", pluck="name", order_by="name asc")
+	context.default_country = "Pakistan"
 	context.current_year = frappe.utils.now_datetime().year
 	context.no_cache = 1
 	context.title = f"Checkout | {context.chrome.brand}"

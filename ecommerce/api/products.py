@@ -17,9 +17,22 @@ from ecommerce.api.common import can_see_prices, get_price, get_stock, price_fie
 
 PAGE_SIZE = 12
 
-# Upper bound of the storefront's price-range slider. The slider's rightmost
-# position means "no cap" (shown as "{cap}+"), not literally this value.
-PRICE_FILTER_CAP = 1000000
+def price_filter_bounds():
+	"""Return ``(min, cap)`` for the price slider, from the real storefront prices.
+
+	``min`` is the cheapest price rounded down; ``cap`` the dearest rounded up to
+	the next 10. The slider's rightmost position means "no cap" (shown as
+	"{cap}+"), so products priced above it later still appear there.
+	"""
+	row = frappe.db.sql(
+		"""select min(price_list_rate), max(price_list_rate) from `tabItem Price`
+		where price_list=%s and selling=1 and price_list_rate > 0""",
+		price_list(),
+	)
+	lo, hi = row[0] if row else (None, None)
+	if not hi:
+		return 0, 100
+	return int(math.floor(lo)), int(math.ceil(hi / 10.0) * 10)
 
 
 def _price_map():
@@ -79,7 +92,8 @@ def list_products(q=None, item_group=None, brand=None, sort=None, page=1, page_s
 		rows = frappe.get_all("Item", filters=filters, or_filters=or_filters, fields=fields, limit_page_length=0)
 		prices = _price_map()
 		if price_max is not None:
-			rows = [r for r in rows if prices.get(r.name, 0.0) <= price_max]
+			# Unpriced items have no real price, so they don't match a price filter.
+			rows = [r for r in rows if r.name in prices and prices[r.name] <= price_max]
 
 		order_map = {
 			"asc": lambda it: it.name,

@@ -660,7 +660,7 @@ a.fe-page-num:hover, a.fe-page-nav:hover { background: var(--navy); color: #fff;
 .fe-paytile__icon svg { width: 24px; height: 24px; }
 .fe-summary__items { display: flex; flex-direction: column; gap: 14px; padding-bottom: 16px; margin-bottom: 6px; border-bottom: 1px solid var(--line); }
 .fe-summary__item { display: flex; align-items: center; gap: 12px; }
-.fe-summary__thumb { width: 48px; height: 48px; border-radius: 8px; background: linear-gradient(135deg, #2a3f63, #0d1f3c); flex: 0 0 auto; }
+.fe-summary__thumb { width: 48px; height: 48px; border-radius: 8px; background: #fff linear-gradient(135deg, #2a3f63, #0d1f3c) center / contain no-repeat; flex: 0 0 auto; }
 .fe-summary__itemmeta { flex: 1; }
 .fe-summary__itemmeta strong { display: block; font-size: 14px; color: var(--navy); }
 .fe-summary__itemmeta small { font-size: 12px; color: var(--muted); }
@@ -902,3 +902,14 @@ body.fe-auth-page { margin: 0; min-height: 100vh; background: linear-gradient(18
 .fe-page a.fe-loginprice { color: var(--navy); font-size: 13px; font-weight: 700; line-height: 1.3; text-decoration: underline; }
 .fe-page a.fe-loginprice:hover { color: var(--gold); }
 .fe-page a.fe-loginprice--large { font-size: 20px; }
+
+/* Show / hide password toggle */
+.fe-input .fe-pw-toggle { display: inline-flex; align-items: center; justify-content: center; padding: 4px; margin-right: -4px; border: 0; background: none; color: var(--muted); cursor: pointer; border-radius: 6px; }
+.fe-input .fe-pw-toggle:hover, .fe-input .fe-pw-toggle:focus-visible { color: var(--navy, #0f1f3d); }
+.fe-input .fe-pw-toggle:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.fe-pw-toggle .fe-pw-toggle__hide, .fe-pw-toggle[aria-pressed="true"] .fe-pw-toggle__show { display: none; }
+.fe-pw-toggle[aria-pressed="true"] .fe-pw-toggle__hide { display: block; }
+
+/* Checkout country dropdown — matches .fe-field input */
+.fe-field select { border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; font-size: 14px; font-family: inherit; color: var(--ink); background: #fff; outline: none; width: 100%; cursor: pointer; }
+.fe-field select:focus { border-color: var(--navy); }

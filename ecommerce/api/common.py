@@ -53,7 +53,15 @@ def get_price(item_code):
 
 
 def get_stock(item_code):
-	qty = frappe.db.sql(
-		"select sum(actual_qty) from `tabBin` where item_code=%s", item_code
+	"""Sellable qty from the Item's own stock fields (not ERPNext Bin).
+
+	Matches the mobile API: Threshold Stock when "Set Threshold" is on,
+	otherwise Available Stock. Total Stock is the gross figure and is not
+	used for availability, since Available Stock already nets out orders.
+	"""
+	row = frappe.db.get_value(
+		"Item", item_code, ["available_stock", "threshold_stock", "set_threshold"], as_dict=True
 	)
-	return flt(qty[0][0]) if qty and qty[0][0] else 0.0
+	if not row:
+		return 0.0
+	return flt(row.threshold_stock if row.set_threshold else row.available_stock)

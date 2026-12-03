@@ -32,8 +32,8 @@
 				{% if show_prices %}
 				<div class="fe-filters__block">
 					<span class="fe-filters__label">Price Range</span>
-					<input type="range" min="0" max="{{ price_max_cap }}" step="5000" value="{{ price_max_value }}" class="fe-range" id="fe-price-range">
-					<div class="fe-filters__rangelabels"><span>{{ currency_symbol }} 0</span><span id="fe-price-range-label">{{ currency_symbol }} {{ price_max_cap_label }}+</span></div>
+					<input type="range" min="{{ price_min_bound }}" max="{{ price_max_cap }}" step="1" value="{{ price_max_value }}" data-value="{{ price_max_value }}" class="fe-range" id="fe-price-range" autocomplete="off" aria-label="Maximum price">
+					<div class="fe-filters__rangelabels"><span>{{ currency_symbol }} {{ price_min_bound }}</span><span id="fe-price-range-label">{{ currency_symbol }} {{ price_max_cap_label }}+</span></div>
 				</div>
 				{% endif %}
 
@@ -125,9 +125,15 @@
 		return value >= cap ? (currency + " " + cap.toLocaleString("en-US") + "+") : (currency + " " + value.toLocaleString("en-US"));
 	}
 
-	slider.addEventListener("input", function () {
-		label.textContent = labelFor(parseFloat(slider.value));
-	});
+	function sync() { label.textContent = labelFor(parseFloat(slider.value)); }
+
+	// Browsers (Firefox, back/forward cache) can restore an old slider position
+	// that doesn't match the filter actually applied — reset to the server value.
+	function reset() { slider.value = slider.getAttribute("data-value"); sync(); }
+	reset();
+	window.addEventListener("pageshow", reset);
+
+	slider.addEventListener("input", sync);
 
 	slider.addEventListener("change", function () {
 		var value = parseFloat(slider.value);
