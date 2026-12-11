@@ -277,6 +277,9 @@
 .fe-product__sku { font-size: 12px; color: var(--muted); }
 .fe-product__foot { margin-top: auto; padding-top: 10px; display: flex; align-items: center; justify-content: space-between; }
 .fe-product__price { color: var(--gold); font-weight: 800; font-size: 17px; }
+.fe-pricegroup { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fe-price__per { font-size: 0.6em; font-weight: 600; color: var(--muted); margin-left: 3px; }
+.fe-product__piece { font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .fe-cartbtn { background: var(--navy); color: #fff; border: 0; width: 36px; height: 36px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
 .fe-cartbtn svg { width: 17px; height: 17px; }
 .fe-cartbtn:hover { background: var(--navy-2); }
@@ -461,6 +464,8 @@
 .fe-pricecard__old { color: #9aa6b8; text-decoration: line-through; font-size: 16px; }
 .fe-pricecard__save { background: #fde8d6; color: #b4561a; font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 4px; }
 .fe-pricecard__note { display: block; font-size: 12px; color: var(--muted); margin-top: 4px; }
+.fe-pricecard__piece { margin-top: 6px; font-size: 15px; color: var(--muted); }
+.fe-pricecard__piece strong { color: var(--navy); font-weight: 800; }
 .fe-pricecard__qty { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; }
 .fe-pricecard__label { font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); }
 .fe-stepper { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; width: max-content; }
@@ -591,6 +596,7 @@ a.fe-page-num:hover, a.fe-page-nav:hover { background: var(--navy); color: #fff;
 .fe-cart__product strong { display: block; font-size: 14px; color: var(--navy); }
 .fe-cart__product span { display: block; font-size: 12px; color: var(--muted); }
 .fe-cart__unit, .fe-cart__total { font-weight: 700; color: var(--navy); font-size: 14px; }
+.fe-cart__piece { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-top: 2px; }
 .fe-cart__remove { background: none; border: 0; color: var(--muted); cursor: pointer; }
 .fe-cart__remove svg { width: 18px; height: 18px; }
 .fe-cart__foot { display: flex; align-items: center; justify-content: space-between; padding: 18px 24px; gap: 16px; flex-wrap: wrap; }

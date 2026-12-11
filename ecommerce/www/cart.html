@@ -36,7 +36,7 @@
 								{% if it.variant %}<span>Variant: {{ it.variant }}</span>{% endif %}
 							</div>
 						</div>
-						<span class="fe-cart__unit">{% if price_hidden %}<a class="fe-loginprice" href="/sign-in?redirect=/cart">Login to see price</a>{% else %}{{ it.unit }}{% endif %}</span>
+						<span class="fe-cart__unit">{% if price_hidden %}<a class="fe-loginprice" href="/sign-in?redirect=/cart">Login to see price</a>{% else %}{{ it.unit }}{% if it.piece_unit %}<small class="fe-cart__piece">{{ it.piece_unit }} / pc · {{ it.case_pack }} pcs</small>{% endif %}{% endif %}</span>
 						<div class="fe-stepper" data-stepper>
 							<button type="button" data-step="-1" aria-label="Decrease">−</button>
 							<input type="text" value="{{ it.qty }}" inputmode="numeric" aria-label="Quantity">

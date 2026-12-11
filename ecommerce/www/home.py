@@ -196,13 +196,13 @@ def _featured_products(rows):
 		code = r.get("item")
 		if not code or not frappe.db.exists("Item", code):
 			continue
-		it = frappe.db.get_value("Item", code, ["item_name", "image", "brand"], as_dict=True) or {}
+		it = frappe.db.get_value("Item", code, ["item_name", "image", "brand", "custom_case_pack"], as_dict=True) or {}
 		price = get_price(code)
 		out.append({
 			"brand": it.get("brand") or "",
 			"name": it.get("item_name") or code,
 			"sku": code,
-			**price_fields(price),
+			**price_fields(price, it.get("custom_case_pack")),
 			"image": it.get("image"),
 			"badge": (r.get("badge") or "").strip(),
 		})

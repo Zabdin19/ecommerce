@@ -21,7 +21,7 @@ from frappe import _
 from frappe.utils import add_days, cint, flt, getdate, nowdate
 
 from ecommerce.api.auth import get_current_customer_session, require_customer_session
-from ecommerce.api.common import get_price, money
+from ecommerce.api.common import case_pack_qty, get_price, money
 from ecommerce.api.common import price_list as default_price_list
 
 SHIPPING_VALUE = 0.0
@@ -57,7 +57,8 @@ def _finalize(items, subtotal, count, sales_order):
 
 
 def _item_row(item_code, item_name, qty, rate, amount):
-	meta = frappe.db.get_value("Item", item_code, ["item_name", "image"], as_dict=True) or {}
+	meta = frappe.db.get_value("Item", item_code, ["item_name", "image", "custom_case_pack"], as_dict=True) or {}
+	pack = case_pack_qty(meta.get("custom_case_pack"))
 	return {
 		"item_code": item_code,
 		"name": item_name or meta.get("item_name") or item_code,
@@ -66,6 +67,8 @@ def _item_row(item_code, item_name, qty, rate, amount):
 		"qty": cint(qty),
 		"unit_value": flt(rate),
 		"unit": money(rate),
+		"piece_unit": money(flt(rate) / pack) if pack >= 1 and flt(rate) > 0 else None,
+		"case_pack": f"{pack:g}" if pack >= 1 else None,
 		"total": money(amount),
 		"image": meta.get("image"),
 	}

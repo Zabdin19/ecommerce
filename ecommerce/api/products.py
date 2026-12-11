@@ -13,7 +13,7 @@ import urllib.parse
 import frappe
 from frappe.utils import cint
 
-from ecommerce.api.common import can_see_prices, get_price, get_stock, price_fields, price_list
+from ecommerce.api.common import can_see_prices, case_pack_qty, get_price, get_stock, price_fields, price_list
 
 PAGE_SIZE = 12
 
@@ -57,7 +57,7 @@ def _card(it):
 		"sku": it.name,
 		"name": it.item_name or it.name,
 		"rating": None,
-		**price_fields(price),
+		**price_fields(price, it.get("custom_case_pack")),
 		"badge": _badge(stock),
 		"image": it.image,
 	}
@@ -83,7 +83,7 @@ def list_products(q=None, item_group=None, brand=None, sort=None, page=1, page_s
 	if q:
 		or_filters = [["item_name", "like", f"%{q}%"], ["item_code", "like", f"%{q}%"]]
 
-	fields = ["name", "item_name", "item_group", "brand", "image", "creation"]
+	fields = ["name", "item_name", "item_group", "brand", "image", "creation", "custom_case_pack"]
 	start = (page - 1) * page_size
 
 	# Price sorts/filters need the rate from Item Price, which isn't a column on
@@ -165,7 +165,7 @@ def get_best_sellers(limit=4):
 	items = frappe.get_all(
 		"Item",
 		filters={"disabled": 0, "is_sales_item": 1},
-		fields=["name", "item_name", "item_group", "brand", "image"],
+		fields=["name", "item_name", "item_group", "brand", "image", "custom_case_pack"],
 		order_by="modified desc",
 		page_length=limit,
 	)
@@ -177,7 +177,7 @@ def get_best_sellers(limit=4):
 			"brand": (it.brand or it.item_group or "").upper(),
 			"name": it.item_name or it.name,
 			"sku": it.name,
-			**price_fields(price),
+			**price_fields(price, it.custom_case_pack),
 			"badge": "In Stock" if stock > 0 else "",
 			"image": it.image,
 		})
@@ -200,6 +200,8 @@ def get_product_detail(item_code):
 		{"label": "Item Group", "value": it.item_group},
 		{"label": "Stock UOM", "value": it.stock_uom},
 	]
+	if case_pack_qty(it.get("custom_case_pack")) >= 1:
+		specs.append({"label": "Case Pack", "value": f"{case_pack_qty(it.custom_case_pack):g} pcs per case"})
 	if it.brand:
 		specs.append({"label": "Brand", "value": it.brand})
 	if it.get("weight_per_unit"):
@@ -210,7 +212,7 @@ def get_product_detail(item_code):
 	for r in frappe.get_all(
 		"Item",
 		filters={"item_group": it.item_group, "disabled": 0, "is_sales_item": 1, "name": ["!=", item_code]},
-		fields=["name", "item_name", "image"],
+		fields=["name", "item_name", "image", "custom_case_pack"],
 		page_length=4,
 	):
 		r_price = get_price(r.name)
@@ -218,7 +220,7 @@ def get_product_detail(item_code):
 			"name": r.item_name or r.name,
 			"subtitle": "SKU: " + r.name,
 			"sku": r.name,
-			**price_fields(r_price),
+			**price_fields(r_price, r.custom_case_pack),
 			"badge": "",
 			"image": r.image,
 		})
@@ -231,7 +233,7 @@ def get_product_detail(item_code):
 		"name": it.item_name or it.name,
 		"rating": None,
 		"review_count": 0,
-		**price_fields(get_price(item_code)),
+		**price_fields(get_price(item_code), it.get("custom_case_pack")),
 		"old_price": None,
 		"save_label": None,
 		"price_note": "Price from the active storefront price list; shipping is shown at checkout." if can_see_prices() else None,

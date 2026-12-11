@@ -35,12 +35,44 @@ def can_see_prices():
 	return frappe.local.flags.ecommerce_can_see_prices
 
 
-def price_fields(rate):
-	"""Price values for a product payload. A guest gets no price, only whether it can be ordered."""
+def case_pack_qty(value):
+	"""Pieces per case from Item.custom_case_pack (a Data field), or 0 when unset or not a number."""
+	return flt(str(value or "").strip())
+
+
+def get_case_pack(item_code):
+	return case_pack_qty(frappe.db.get_value("Item", item_code, "custom_case_pack"))
+
+
+def price_fields(rate, case_pack=None):
+	"""Price values for a product payload. A guest gets no price, only whether it can be ordered.
+
+	The Item Price is the case price. As in Cotton Valley's catalogs, the piece
+	price is the case price divided by the case pack, shown when the pack is 1 or more.
+	"""
 	can_order = flt(rate) > 0
+	pack = case_pack_qty(case_pack)
+	pack_label = f"{pack:g}" if pack >= 1 else None
 	if can_see_prices():
-		return {"price": money(rate), "price_value": rate, "price_hidden": False, "can_order": can_order}
-	return {"price": None, "price_value": None, "price_hidden": True, "can_order": can_order}
+		piece = flt(rate) / pack if pack >= 1 and flt(rate) > 0 else None
+		return {
+			"price": money(rate),
+			"price_value": rate,
+			"piece_price": money(piece) if piece is not None else None,
+			"piece_price_value": piece,
+			"case_pack": pack_label,
+			"price_hidden": False,
+			"can_order": can_order,
+		}
+	return {
+		"price": None,
+		"price_value": None,
+		"piece_price": None,
+		"piece_price_value": None,
+		"case_pack": pack_label,
+		"price_hidden": True,
+		"can_order": can_order,
+	}
 
 
 def get_price(item_code):

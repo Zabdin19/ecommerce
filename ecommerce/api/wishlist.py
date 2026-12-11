@@ -9,7 +9,7 @@ import frappe
 from frappe import _
 
 from ecommerce.api.auth import get_current_customer_session, require_customer_session
-from ecommerce.api.common import get_price, get_stock, money
+from ecommerce.api.common import get_price, get_stock, price_fields
 
 WISHLIST_DOCTYPE = "Ecommerce Wishlist Item"
 
@@ -118,7 +118,7 @@ def get_wishlist():
 			"name": r.item_name or r.item_code,
 			"sku": r.item_code,
 			"image": r.image,
-			"price": money(get_price(r.item_code)),
+			**price_fields(get_price(r.item_code), frappe.db.get_value("Item", r.item_code, "custom_case_pack")),
 			"in_stock": get_stock(r.item_code) > 0,
 		})
 	return {"items": items, "count": len(items)}
