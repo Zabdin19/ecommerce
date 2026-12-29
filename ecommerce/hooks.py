@@ -19,6 +19,11 @@ fixtures = [
 		"doctype": "Custom Field",
 		"filters": [["module", "=", "Ecommerce"]],
 	},
+	{
+		# Unused Item fields hidden from the Desk form.
+		"doctype": "Property Setter",
+		"filters": [["module", "=", "Ecommerce"], ["doc_type", "=", "Item"], ["property", "=", "hidden"]],
+	},
 ]
 
 # Each item in the list will be shown as an app in the apps page
